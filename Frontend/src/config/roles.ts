@@ -1,0 +1,34 @@
+export const ROLES = {
+  ADMINISTRADOR: 'Administrador',
+  GERENTE: 'Gerente',
+  ANALISTA: 'Analista Financiero',
+  AUDITOR: 'Auditor',
+  CONTADORA: 'Contadora'
+} as const;
+
+export type Role = typeof ROLES[keyof typeof ROLES];
+
+export const ROLE_DISPLAY: Record<string, string> = {
+  [ROLES.ADMINISTRADOR]: 'Administrador/a',
+  [ROLES.GERENTE]: 'Gerente',
+  [ROLES.ANALISTA]: 'Analista Financiero/a',
+  [ROLES.AUDITOR]: 'Auditor/a',
+  [ROLES.CONTADORA]: 'Contador/a'
+};
+
+// Matriz de permisos que define qué roles pueden acceder a cada ruta
+export const ROUTE_PERMISSIONS: Record<string, string[]> = {
+  '/dashboard': [ROLES.ADMINISTRADOR, ROLES.GERENTE, ROLES.ANALISTA, ROLES.AUDITOR, ROLES.CONTADORA],
+  '/cargar': [ROLES.ADMINISTRADOR, ROLES.ANALISTA, ROLES.CONTADORA],
+  '/empresas': [ROLES.ADMINISTRADOR, ROLES.ANALISTA, ROLES.CONTADORA],
+  '/analisis': [ROLES.ADMINISTRADOR, ROLES.ANALISTA, ROLES.CONTADORA, ROLES.GERENTE, ROLES.AUDITOR],
+  '/historial': [ROLES.ADMINISTRADOR, ROLES.AUDITOR, ROLES.GERENTE],
+  '/alertas': [ROLES.ADMINISTRADOR, ROLES.AUDITOR, ROLES.GERENTE],
+  '/reportes': [ROLES.ADMINISTRADOR, ROLES.GERENTE, ROLES.ANALISTA, ROLES.AUDITOR],
+  '/audit-log': [ROLES.ADMINISTRADOR],
+  '/usuarios': [ROLES.ADMINISTRADOR],
+  '/configuracion': [ROLES.ADMINISTRADOR],
+  '/notificaciones': [ROLES.ADMINISTRADOR, ROLES.GERENTE, ROLES.ANALISTA, ROLES.AUDITOR, ROLES.CONTADORA],
+  '/ayuda': [ROLES.ADMINISTRADOR, ROLES.GERENTE, ROLES.ANALISTA, ROLES.AUDITOR, ROLES.CONTADORA],
+  '/perfil': [ROLES.ADMINISTRADOR, ROLES.GERENTE, ROLES.ANALISTA, ROLES.AUDITOR, ROLES.CONTADORA],
+};
