@@ -54,22 +54,22 @@ function ResumenCard({ indicadores }: { indicadores: Indicador[]; }) {
   disponibles.forEach((i) => { conteo[i.semaforo(i.valor!)]++; });
 
   return (
-    <Card className="border-l-4 border-l-primary">
-      <CardContent className="py-4 flex flex-wrap gap-6 items-center">
-        <div className="flex gap-4">
+    <Card className="border-l-4 border-l-primary shadow-sm bg-white">
+      <CardContent className="py-3 px-4 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
           {([["verde", "Saludables"], ["amarillo", "Precaución"], ["rojo", "Críticos"]] as const).map(([nivel, label]) => (
             <div key={nivel} className="flex items-center gap-2">
-              <div className={`w-3 h-3 rounded-full ${getSemaforoClasses(nivel).dot}`} />
-              <span className="text-sm font-medium">{conteo[nivel]} {label}</span>
+              <div className={`w-2.5 h-2.5 rounded-full ${getSemaforoClasses(nivel).dot} flex-shrink-0`} />
+              <span className="text-xs sm:text-sm font-semibold text-slate-700">{conteo[nivel]} {label}</span>
             </div>
           ))}
         </div>
-        <div className="ml-auto flex gap-2">
+        <div className="flex flex-wrap gap-1.5 sm:ml-auto">
           {disponibles.map((ind) => {
             const nivel = ind.semaforo(ind.valor!);
             const cl = getSemaforoClasses(nivel);
             return (
-              <span key={ind.nombre} className={`text-xs px-2 py-0.5 rounded-full border ${cl.badge}`}>
+              <span key={ind.nombre} className={`text-[10px] sm:text-xs px-2 py-0.5 rounded-full border font-bold ${cl.badge} shadow-sm`}>
                 {ind.nombre.split(" ")[0]}
               </span>
             );
@@ -360,22 +360,24 @@ export default function IndicadoresDetalle() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {disponibles.map((ind) => {
               const nivel  = ind.semaforo(ind.valor!);
-              const clases = getSemaforoClasses(nivel);
-              return (
-                <div key={ind.nombre} className={`text-center p-3 rounded-lg border ${clases.bg} ${clases.badge.split(" ").find(c => c.startsWith("border-"))}`}>
-                  <div className={`text-lg font-bold ${clases.text}`}>
-                    {ind.unidad === "%" ? `${(ind.valor! * 100).toFixed(1)}%` : ind.valor!.toFixed(2)}
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-1 leading-tight">{ind.nombre}</div>
-                  <div className={`mt-2 inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full border ${clases.badge}`}>
-                    <div className={`w-1.5 h-1.5 rounded-full ${clases.dot}`} />
-                    {getSemaforoLabel(nivel)}
-                  </div>
-                </div>
-              );
+               const clases = getSemaforoClasses(nivel);
+               return (
+                 <div key={ind.nombre} className={`text-center p-2.5 sm:p-3 rounded-lg border flex flex-col justify-between items-center bg-white ${clases.bg} ${clases.badge.split(" ").find(c => c.startsWith("border-"))} shadow-sm`}>
+                   <div>
+                     <div className={`text-base sm:text-lg font-extrabold ${clases.text}`}>
+                       {ind.unidad === "%" ? `${(ind.valor! * 100).toFixed(1)}%` : ind.valor!.toFixed(2)}
+                     </div>
+                     <div className="text-[10px] sm:text-xs text-slate-500 mt-1 leading-tight font-medium break-words max-w-full">{ind.nombre}</div>
+                   </div>
+                   <div className={`mt-2 inline-flex items-center justify-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full border ${clases.badge} max-w-full shadow-sm`}>
+                     <div className={`w-1.5 h-1.5 rounded-full ${clases.dot} flex-shrink-0`} />
+                     <span className="truncate">{getSemaforoLabel(nivel)}</span>
+                   </div>
+                 </div>
+               );
             })}
           </div>
         </CardContent>

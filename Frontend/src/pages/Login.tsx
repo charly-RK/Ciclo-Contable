@@ -126,7 +126,7 @@ export default function Login() {
             <div className="flex items-center justify-center w-9 h-9 rounded-lg gradient-primary">
               <Shield className="w-5 h-5 text-white" />
             </div>
-            <span className="font-semibold text-foreground">FinGuard</span>
+            <span className="font-semibold text-foreground">Ciclo Contable</span>
           </div>
           <div className="ml-auto">
             <ThemeToggle />

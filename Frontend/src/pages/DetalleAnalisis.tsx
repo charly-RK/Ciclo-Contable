@@ -638,20 +638,22 @@ export default function DetalleAnalisis() {
                             const coloresInd = getColorPorSeccion(ind.nombre);
 
                             return (
-                                <Card key={ind.nombre} className={`hover:shadow-md transition-shadow border-l-4 ${coloresInd.accent} bg-white`}>
+                                <Card key={ind.nombre} className={`hover:shadow-md transition-shadow border-l-4 ${coloresInd.accent} bg-white flex flex-col justify-between`}>
                                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                        <CardTitle className={`text-sm font-bold text-slate-700`}>{ind.nombre}</CardTitle>
-                                        <div className={`p-1.5 rounded-md ${coloresInd.icon}`}>
+                                        <CardTitle className={`text-xs sm:text-sm font-bold text-slate-700 leading-tight`}>{ind.nombre}</CardTitle>
+                                        <div className={`p-1.5 rounded-md ${coloresInd.icon} flex-shrink-0`}>
                                             <ind.icon className={`h-4 w-4 ${coloresInd.text}`} />
                                         </div>
                                     </CardHeader>
-                                    <CardContent>
-                                        <div className={`text-2xl font-bold flex items-center gap-2 ${colorVal}`}>
-                                            {displayVal}
-                                            <IconEstado className="w-5 h-5" />
+                                    <CardContent className="flex-1 flex flex-col justify-between pt-1">
+                                        <div>
+                                            <div className={`text-2xl font-bold flex items-center gap-2 ${colorVal}`}>
+                                                {displayVal}
+                                                <IconEstado className="w-5 h-5" />
+                                            </div>
+                                            <p className="text-xs text-muted-foreground mt-1 font-medium">{ind.descripcion}</p>
                                         </div>
-                                        <p className="text-xs text-muted-foreground mt-1 font-medium">{ind.descripcion}</p>
-                                        <div className={`mt-3 px-3 py-1.5 rounded-md text-xs font-bold border ${colorVal} ${coloresInd.icon} ${coloresInd.border} shadow-sm`}>
+                                        <div className={`mt-3 px-2 py-1 rounded-md text-[10px] font-bold border ${colorVal} ${coloresInd.icon} ${coloresInd.border} shadow-sm text-center flex items-center justify-center leading-tight min-h-[28px]`}>
                                             {ind.resumen(valor)}
                                         </div>
                                     </CardContent>

@@ -166,7 +166,7 @@ export function AppHeader() {
               <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => navigate("/perfil")}>Perfil</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate("/configuracion")}>Configuracion</DropdownMenuItem>
+              {/* <DropdownMenuItem onClick={() => navigate("/configuracion")}>Configuracion</DropdownMenuItem> */}
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => navigate("/ayuda")}>Ayuda</DropdownMenuItem>
             </DropdownMenuContent>

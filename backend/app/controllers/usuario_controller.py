@@ -369,12 +369,15 @@ def crear_usuario_admin():
     
     # Enviar correo de activación
     try:
-        # Obtener URL del frontend desde el origen de la petición
-        frontend_url = request.headers.get('Origin', 'http://localhost:8080')
+        import os
+        frontend_url = os.environ.get('FRONTEND_URL') or request.headers.get('Origin') or 'http://localhost:8080'
+        frontend_url = frontend_url.rstrip('/')
         enlace = f"{frontend_url}/activar?token={token_activacion}"
-        mensaje = Message("Activación de Cuenta - Ciclo Contable", recipients=[email])
         
-        mensaje.html = f"""
+        from app.utils.correo import enviar_correo
+        asunto = "Activación de Cuenta - Ciclo Contable"
+        
+        html_content = f"""
         <!DOCTYPE html>
         <html>
         <head>
@@ -409,7 +412,7 @@ def crear_usuario_admin():
         </html>
         """
         
-        mensaje.body = f"""Hola {nuevo_usuario.nombre} {nuevo_usuario.apellido},
+        body_content = f"""Hola {nuevo_usuario.nombre} {nuevo_usuario.apellido},
 ¡Bienvenido al sistema Ciclo Contable!
 Un administrador ha creado una cuenta para ti. 
 Para activar tu cuenta y definir tu contraseña, ingresa al siguiente enlace:
@@ -417,7 +420,7 @@ Para activar tu cuenta y definir tu contraseña, ingresa al siguiente enlace:
 
 Este enlace expirará en 48 horas.
 """
-        mail.send(mensaje)
+        enviar_correo(asunto, email, html_content, body_content)
     except Exception as e:
         print(f"No se pudo enviar el correo: {e}")
 
@@ -442,11 +445,15 @@ def reenviar_activacion(usuario_id):
     
     # Enviar correo de activación
     try:
-        frontend_url = request.headers.get('Origin', 'http://localhost:8080')
+        import os
+        frontend_url = os.environ.get('FRONTEND_URL') or request.headers.get('Origin') or 'http://localhost:8080'
+        frontend_url = frontend_url.rstrip('/')
         enlace = f"{frontend_url}/activar?token={token_activacion}"
-        mensaje = Message("Nuevo Enlace de Activación - Ciclo Contable", recipients=[usuario.email])
         
-        mensaje.html = f"""
+        from app.utils.correo import enviar_correo
+        asunto = "Nuevo Enlace de Activación - Ciclo Contable"
+        
+        html_content = f"""
         <!DOCTYPE html>
         <html>
         <head>
@@ -479,18 +486,18 @@ def reenviar_activacion(usuario_id):
         </html>
         """
         
-        mensaje.body = f"""Hola {usuario.nombre} {usuario.apellido},
+        body_content = f"""Hola {usuario.nombre} {usuario.apellido},
 Se ha generado un nuevo enlace para que actives tu cuenta en el sistema Ciclo Contable.
 Para activar tu cuenta y definir tu contraseña, ingresa al siguiente enlace:
 {enlace}
 
 Este enlace expirará en 48 horas.
 """
-        mail.send(mensaje)
+        enviar_correo(asunto, usuario.email, html_content, body_content)
         return jsonify(msg="Enlace de activación reenviado exitosamente"), 200
     except Exception as e:
         print(f"No se pudo enviar el correo: {e}")
-        return jsonify(msg="El enlace se generó pero hubo un error al enviar el correo. Por favor revise la configuración del servidor de correos."), 500
+        return jsonify(msg=f"El enlace se generó pero hubo un error al enviar el correo: {str(e)}"), 500
 
 
 @jwt_required()

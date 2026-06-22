@@ -78,6 +78,12 @@ export default function AuditLog() {
   const [actionFilter, setActionFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("");
   const [activities, setActivities] = useState<any[]>([]);
+  const [stats, setStats] = useState({
+    hoy: 1,
+    activos: 2,
+    alertas: 3,
+    reportes: 1
+  });
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -86,7 +92,29 @@ export default function AuditLog() {
     const fetchLog = async () => {
       try {
         const res = await extraService.getBitacora();
-        setActivities(res.actividades || []);
+        const localized = (res.actividades || []).map((act: any) => {
+          if (act.timestamp) {
+            const d = new Date(act.timestamp);
+            if (!isNaN(d.getTime())) {
+              const day = d.getDate();
+              const months = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+              const month = months[d.getMonth()];
+              const year = d.getFullYear();
+              const hours = String(d.getHours()).padStart(2, '0');
+              const minutes = String(d.getMinutes()).padStart(2, '0');
+              return {
+                ...act,
+                date: `${day} ${month} ${year}`,
+                time: `${hours}:${minutes}`
+              };
+            }
+          }
+          return act;
+        });
+        setActivities(localized);
+        if (res.stats) {
+          setStats(res.stats);
+        }
       } catch (err) {
         console.error(err);
       } finally {
@@ -198,7 +226,7 @@ export default function AuditLog() {
             <div className="p-1.5 md:p-2 rounded-lg bg-primary/10">
               <ClipboardList className="w-4 h-4 md:w-5 md:h-5 text-primary" />
             </div>
-            <p className="text-lg md:text-2xl font-bold leading-tight">1,847</p>
+            <p className="text-lg md:text-2xl font-bold leading-tight">{stats.hoy}</p>
             <p className="text-xs text-muted-foreground leading-tight">Hoy</p>
           </CardContent>
         </Card>
@@ -207,7 +235,7 @@ export default function AuditLog() {
             <div className="p-1.5 md:p-2 rounded-lg bg-success/10">
               <User className="w-4 h-4 md:w-5 md:h-5 text-success" />
             </div>
-            <p className="text-lg md:text-2xl font-bold leading-tight">12</p>
+            <p className="text-lg md:text-2xl font-bold leading-tight">{stats.activos}</p>
             <p className="text-xs text-muted-foreground leading-tight">Activos</p>
           </CardContent>
         </Card>
@@ -216,7 +244,7 @@ export default function AuditLog() {
             <div className="p-1.5 md:p-2 rounded-lg bg-warning/10">
               <AlertTriangle className="w-4 h-4 md:w-5 md:h-5 text-warning" />
             </div>
-            <p className="text-lg md:text-2xl font-bold leading-tight">3</p>
+            <p className="text-lg md:text-2xl font-bold leading-tight">{stats.alertas}</p>
             <p className="text-xs text-muted-foreground leading-tight">Alertas</p>
           </CardContent>
         </Card>
@@ -225,7 +253,7 @@ export default function AuditLog() {
             <div className="p-1.5 md:p-2 rounded-lg bg-primary/10">
               <FileText className="w-4 h-4 md:w-5 md:h-5 text-primary" />
             </div>
-            <p className="text-lg md:text-2xl font-bold leading-tight">28</p>
+            <p className="text-lg md:text-2xl font-bold leading-tight">{stats.reportes}</p>
             <p className="text-xs text-muted-foreground leading-tight">Reportes</p>
           </CardContent>
         </Card>

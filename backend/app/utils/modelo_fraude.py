@@ -22,7 +22,7 @@ from app.models import EstadoSituacion, EstadoResultados, CargaFinanciera
 
 from app.utils.explicacion_ia import generar_explicacion_ia
 
-MODELO_PATH = 'ml_models/Modelos_Entrenados/random_forest.pkl'
+MODELO_PATH = 'ml_models/Modelos_Entrenados/xgboost.pkl'
 
 # Palabras clave para búsqueda de cuentas — ordenadas por prioridad
 _BUSQUEDA_ES = {

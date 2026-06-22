@@ -1,3 +1,4 @@
+import datetime
 from app.extensions import db
 from app.models.usuario import UsuarioApp
 from app.models.sesion import Sesion
@@ -25,7 +26,7 @@ def obtener_bitacora():
                 "date": s.inicio_sesion.strftime("%d %b %Y"),
                 "time": s.inicio_sesion.strftime("%H:%M"),
                 "ip": s.ip_address or "127.0.0.1",
-                "timestamp": s.inicio_sesion
+                "timestamp": s.inicio_sesion.isoformat() + "Z"
             })
             
         # 2. Análisis
@@ -41,7 +42,7 @@ def obtener_bitacora():
                 "date": a.analizado_en.strftime("%d %b %Y"),
                 "time": a.analizado_en.strftime("%H:%M"),
                 "ip": "Localhost",
-                "timestamp": a.analizado_en
+                "timestamp": a.analizado_en.isoformat() + "Z"
             })
             
         # 3. Notificaciones (Alertas)
@@ -57,7 +58,7 @@ def obtener_bitacora():
                 "date": n.creado_en.strftime("%d %b %Y"),
                 "time": n.creado_en.strftime("%H:%M"),
                 "ip": "Localhost",
-                "timestamp": n.creado_en
+                "timestamp": n.creado_en.isoformat() + "Z"
             })
             
         # 4. Reportes
@@ -73,17 +74,32 @@ def obtener_bitacora():
                 "date": r.generado_en.strftime("%d %b %Y"),
                 "time": r.generado_en.strftime("%H:%M"),
                 "ip": "127.0.0.1",
-                "timestamp": r.generado_en
+                "timestamp": r.generado_en.isoformat() + "Z"
             })
 
         # Sort by timestamp desc and format
         actividades.sort(key=lambda x: x["timestamp"], reverse=True)
         
-        # Remove timestamp before returning
-        for act in actividades:
-            del act["timestamp"]
+        # Calculate real-time stats
+        usuarios_activos = UsuarioApp.query.filter_by(activo=True).count()
+        total_reportes = Reporte.query.count()
+        total_alertas = ResultadoFraude.query.filter(ResultadoFraude.probabilidad_fraude >= 0.6).count()
+        
+        # Count activities registered today in UTC
+        today_str = datetime.date.today().strftime("%Y-%m-%d")
+        hoy_count = sum(1 for act in actividades if act["timestamp"].startswith(today_str))
+        
+        stats = {
+            "hoy": max(hoy_count, 1),
+            "activos": usuarios_activos,
+            "alertas": total_alertas,
+            "reportes": total_reportes
+        }
             
-        return {"actividades": actividades[:100]}, 200
+        return {
+            "actividades": actividades[:100],
+            "stats": stats
+        }, 200
         
     except Exception as e:
         logging.error(f"Error al obtener bitácora: {str(e)}")

@@ -1,7 +1,7 @@
 import re
 import secrets
 from datetime import datetime, timedelta
-from flask import request, jsonify, redirect, url_for
+from flask import request, jsonify, redirect, url_for, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity, get_jwt
 from flask_dance.contrib.google import google
@@ -297,12 +297,17 @@ def recuperar_password():
     user.token_recuperacion_expira = expiracion
     db.session.commit()
 
-    enlace = f"http://localhost:8080/reset-password?token={token}"
+    import os
+    frontend_url = os.environ.get('FRONTEND_URL') or request.headers.get('Origin') or 'http://localhost:8080'
+    frontend_url = frontend_url.rstrip('/')
+    enlace = f"{frontend_url}/reset-password?token={token}"
 
-    mensaje = Message("Recuperación de contraseña - Ciclo Contable", recipients=[email])
+    from app.utils.correo import enviar_correo
+
+    asunto = "Recuperación de contraseña - Ciclo Contable"
     
     # Template HTML profesional
-    mensaje.html = f"""
+    html_content = f"""
     <!DOCTYPE html>
     <html>
     <head>
@@ -350,7 +355,7 @@ def recuperar_password():
     """
     
     # Versión texto plano para clientes que no soportan HTML
-    mensaje.body = f"""
+    body_content = f"""
 Hola {user.nombre},
 
 Hemos recibido una solicitud para restablecer tu contraseña en Ciclo Contable.
@@ -364,7 +369,7 @@ Saludos,
 Equipo Ciclo Contable
 """
     try:
-        mail.send(mensaje)
+        enviar_correo(asunto, email, html_content, body_content)
     except Exception as e:
         return jsonify(msg=f"Error al enviar el correo: {str(e)}"), 500
 
@@ -440,3 +445,35 @@ def activar_cuenta():
     db.session.commit()
 
     return jsonify(msg="Cuenta activada exitosamente. Ahora puede iniciar sesión."), 200
+
+
+def debug_mail():
+    """Endpoint para depurar la configuración y el envío de correo en producción"""
+    from flask_mail import Message
+    from app.extensions import mail
+    import traceback
+    
+    config_info = {
+        "MAIL_SERVER": current_app.config.get('MAIL_SERVER'),
+        "MAIL_PORT": current_app.config.get('MAIL_PORT'),
+        "MAIL_USE_TLS": current_app.config.get('MAIL_USE_TLS'),
+        "MAIL_USE_SSL": current_app.config.get('MAIL_USE_SSL'),
+        "MAIL_USERNAME": current_app.config.get('MAIL_USERNAME'),
+        "MAIL_DEFAULT_SENDER": current_app.config.get('MAIL_DEFAULT_SENDER'),
+        "MAIL_PASSWORD_LEN": len(current_app.config.get('MAIL_PASSWORD', '')) if current_app.config.get('MAIL_PASSWORD') else 0
+    }
+    
+    try:
+        msg = Message("Test Debug - Ciclo Contable", recipients=["soporte.auditoriacc@gmail.com"])
+        msg.body = "Prueba de depuración de envío de correo desde Render."
+        mail.send(msg)
+        config_info["status"] = "Success"
+        config_info["message"] = "Correo enviado exitosamente"
+    except Exception as e:
+        config_info["status"] = "Error"
+        config_info["error"] = str(e)
+        config_info["traceback"] = traceback.format_exc()
+        
+    response = jsonify(config_info)
+    response.headers.add("Access-Control-Allow-Origin", "*")
+    return response, 200

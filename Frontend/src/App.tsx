@@ -114,11 +114,11 @@ const App = () => (
                     <Users />
                   </ProtectedRoute>
                 } />
-                <Route path="/configuracion" element={
+                {/* <Route path="/configuracion" element={
                   <ProtectedRoute allowedRoles={ROUTE_PERMISSIONS['/configuracion']}>
                     <Settings />
                   </ProtectedRoute>
-                } />
+                } /> */}
                 <Route path="/notificaciones" element={
                   <ProtectedRoute allowedRoles={ROUTE_PERMISSIONS['/notificaciones']}>
                     <Notifications />

@@ -14,6 +14,15 @@ def create_app(config_class):
 
     CORS(app, resources={r"/*": {"origins": "*"}}, supports_credentials=True)
 
+    # Recuperación de Contraseña Config
+    app.config['MAIL_SERVER'] = os.environ.get('MAIL_SERVER', 'smtp.gmail.com')
+    app.config['MAIL_PORT'] = int(os.environ.get('MAIL_PORT', 587))
+    app.config['MAIL_USE_TLS'] = os.environ.get('MAIL_USE_TLS', 'True').lower() == 'true'
+    app.config['MAIL_USE_SSL'] = os.environ.get('MAIL_USE_SSL', 'False').lower() == 'true'
+    app.config['MAIL_USERNAME'] = os.environ.get('MAIL_USERNAME', 'soporte.auditoriacc@gmail.com')
+    app.config['MAIL_PASSWORD'] = os.environ.get('MAIL_PASSWORD', 'hqou ykts olqn wvit')
+    app.config['MAIL_DEFAULT_SENDER'] = os.environ.get('MAIL_DEFAULT_SENDER', 'soporte.auditoriacc@gmail.com')
+
     db.init_app(app)
     jwt.init_app(app)
     mail.init_app(app)
@@ -61,16 +70,6 @@ def create_app(config_class):
         redirect_to="auth.google_login_callback" 
     )
     app.register_blueprint(google_bp, url_prefix="/login")
-
-    # Recuperación de Contraseña
-    app.config['MAIL_SERVER'] = 'smtp.gmail.com'
-    app.config['MAIL_PORT'] = 587
-    app.config['MAIL_USE_TLS'] = True
-    app.config['MAIL_USERNAME'] = 'soporte.auditoriacc@gmail.com'
-    app.config['MAIL_PASSWORD'] = 'hqou ykts olqn wvit'
-    app.config['MAIL_DEFAULT_SENDER'] = 'tucorreo@gmail.com'
-
-    mail.init_app(app)
 
     
 

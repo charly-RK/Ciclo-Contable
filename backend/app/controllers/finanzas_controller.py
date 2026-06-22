@@ -6,7 +6,7 @@ import pandas as pd
 import os
 
 _BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-modelo_fraude = joblib.load(os.path.join(_BASE_DIR, 'ml_models', 'Modelos_Entrenados', 'random_forest.pkl'))
+modelo_fraude = joblib.load(os.path.join(_BASE_DIR, 'ml_models', 'Modelos_Entrenados', 'xgboost.pkl'))
 
 _FEATURE_ORDER = [
     'Liquidez Corriente',

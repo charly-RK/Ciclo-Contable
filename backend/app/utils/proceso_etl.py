@@ -348,6 +348,7 @@ def procesar_archivo_excel(carga_id, usuario_id):
             'carga_id': carga.carga_id,
             'hojas_detectadas': carga.hojas_detectadas,
             'filas_procesadas': total_filas,
+            'empresa_id': empresa.empresa_id,
             'empresa': {
                 'nombre': empresa.nombre,
                 'ruc': empresa.ruc
