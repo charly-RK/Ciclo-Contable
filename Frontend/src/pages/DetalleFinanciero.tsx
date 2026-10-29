@@ -301,16 +301,15 @@ export default function DetalleFinanciero() {
                         </Button>
                         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Análisis Financiero</h1>
                     </div>
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mt-1 sm:mt-0 w-full sm:w-auto pl-8 sm:pl-0">
+                    <div className="flex flex-col items-start gap-1 mt-1 sm:mt-0 w-full sm:w-auto pl-8 sm:pl-0">
                         <span className="text-sm sm:text-base text-muted-foreground font-medium shrink-0">{empresa?.nombre}</span>
-                        <span className="hidden sm:inline text-muted-foreground">-</span>
                         {empresa?.cargas && (
                             <Select
                                 value={cargaId}
                                 onValueChange={(value) => navigate(`/empresas/${empresaId}/carga/${value}`)}
                             >
                                 <SelectTrigger 
-                                    className="w-full sm:w-auto min-w-0 sm:min-w-[300px] sm:max-w-none h-auto min-h-9 py-1.5 px-3 bg-background text-left font-normal [&>span]:line-clamp-none [&>span]:whitespace-normal sm:[&>span]:whitespace-nowrap [&>span]:break-words"
+                                    className="w-full sm:w-auto min-w-0 sm:min-w-[340px] sm:max-w-[650px] h-9 bg-background px-3 gap-3 text-left font-normal"
                                     title={(() => {
                                         const c = empresa.cargas.find(x => x.carga_id.toString() === cargaId);
                                         return c ? c.nombre_archivo : "Seleccionar archivo";
