@@ -43,6 +43,10 @@ class CargaFinanciera(db.Model):
     @classmethod
     def archivo_existente(cls, usuario_id, nombre_archivo):
         """Verifica si un archivo ya existe para este usuario"""
+        try:
+            usuario_id = int(usuario_id)
+        except (ValueError, TypeError):
+            pass
         return cls.query.filter_by(
             usuario_id=usuario_id,
             nombre_archivo=nombre_archivo
@@ -51,6 +55,10 @@ class CargaFinanciera(db.Model):
     @classmethod
     def obtener_archivos_usuario(cls, usuario_id, limite=50):
         """Obtiene los archivos mas recientes de un usuario"""
+        try:
+            usuario_id = int(usuario_id)
+        except (ValueError, TypeError):
+            pass
         return cls.query.filter_by(usuario_id=usuario_id)\
             .order_by(cls.fecha_carga.desc())\
             .limit(limite)\
@@ -59,6 +67,10 @@ class CargaFinanciera(db.Model):
     @classmethod
     def obtener_por_estado(cls, usuario_id, estado):
         """Obtiene archivos por estado"""
+        try:
+            usuario_id = int(usuario_id)
+        except (ValueError, TypeError):
+            pass
         return cls.query.filter_by(usuario_id=usuario_id, estado=estado).all()
     
     def to_dict(self):

@@ -15,6 +15,10 @@ upload_bp = Blueprint('upload', __name__)
 def ruta_upload_file():
     """Subir un nuevo archivo financiero"""
     usuario_id = get_jwt_identity()
+    try:
+        usuario_id = int(usuario_id) if usuario_id is not None else None
+    except (ValueError, TypeError):
+        pass
     result, status_code = upload_file(usuario_id)
     return jsonify(result), status_code
 
@@ -24,6 +28,10 @@ def ruta_upload_file():
 def ruta_listar_cargas():
     """Listar todas las cargas del usuario"""
     usuario_id = get_jwt_identity()
+    try:
+        usuario_id = int(usuario_id) if usuario_id is not None else None
+    except (ValueError, TypeError):
+        pass
     result, status_code = listar_cargas(usuario_id)
     return jsonify(result), status_code
 
@@ -33,6 +41,10 @@ def ruta_listar_cargas():
 def ruta_obtener_carga(carga_id):
     """Obtener detalles de una carga específica"""
     usuario_id = get_jwt_identity()
+    try:
+        usuario_id = int(usuario_id) if usuario_id is not None else None
+    except (ValueError, TypeError):
+        pass
     result, status_code = obtener_carga(carga_id, usuario_id)
     return jsonify(result), status_code
 
@@ -42,5 +54,9 @@ def ruta_obtener_carga(carga_id):
 def ruta_eliminar_carga(carga_id):
     """Eliminar una carga"""
     usuario_id = get_jwt_identity()
+    try:
+        usuario_id = int(usuario_id) if usuario_id is not None else None
+    except (ValueError, TypeError):
+        pass
     result, status_code = eliminar_carga(carga_id, usuario_id)
     return jsonify(result), status_code

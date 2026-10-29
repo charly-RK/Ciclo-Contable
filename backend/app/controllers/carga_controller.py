@@ -59,6 +59,10 @@ def calcular_hash_archivo(filepath):
 def upload_file(usuario_id):
     """Procesa la carga de un archivo financiero con validaciones completas"""
     try:
+        try:
+            usuario_id = int(usuario_id) if usuario_id is not None else None
+        except (ValueError, TypeError):
+            pass
         # Validar que se envió un archivo
         if 'file' not in request.files:
             return {'error': 'No se proporcionó ningún archivo'}, 400
@@ -181,6 +185,10 @@ def upload_file(usuario_id):
 def listar_cargas(usuario_id):
     """Lista todas las cargas del usuario"""
     try:
+        try:
+            usuario_id = int(usuario_id) if usuario_id is not None else None
+        except (ValueError, TypeError):
+            pass
         cargas = CargaFinanciera.obtener_archivos_usuario(usuario_id)
         return {
             'cargas': [carga.to_dict() for carga in cargas],
@@ -193,6 +201,10 @@ def listar_cargas(usuario_id):
 def obtener_carga(carga_id, usuario_id):
     """Obtiene detalles de una carga específica"""
     try:
+        try:
+            usuario_id = int(usuario_id) if usuario_id is not None else None
+        except (ValueError, TypeError):
+            pass
         carga = CargaFinanciera.query.filter_by(
             carga_id=carga_id,
             usuario_id=usuario_id
@@ -209,6 +221,10 @@ def obtener_carga(carga_id, usuario_id):
 def eliminar_carga(carga_id, usuario_id):
     """Elimina una carga y su archivo asociado respetando el orden de FK"""
     try:
+        try:
+            usuario_id = int(usuario_id) if usuario_id is not None else None
+        except (ValueError, TypeError):
+            pass
         carga = CargaFinanciera.query.filter_by(
             carga_id=carga_id,
             usuario_id=usuario_id

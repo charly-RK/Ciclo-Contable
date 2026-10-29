@@ -19,6 +19,10 @@ def analizar_carga(carga_id):
     """
     try:
         usuario_id = get_jwt_identity()
+        try:
+            usuario_id = int(usuario_id) if usuario_id is not None else None
+        except (ValueError, TypeError):
+            pass
         
         # Verificar que la carga existe
         carga = CargaFinanciera.query.get(carga_id)

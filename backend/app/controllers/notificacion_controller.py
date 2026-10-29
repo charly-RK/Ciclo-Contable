@@ -4,11 +4,18 @@ from app.extensions import db
 from app.models import Notificacion
 
 
+def _to_int(val):
+    try:
+        return int(val) if val is not None else None
+    except (ValueError, TypeError):
+        return val
+
+
 @jwt_required()
 def listar_notificaciones():
     """Lista todas las notificaciones del usuario logueado"""
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = _to_int(get_jwt_identity())
         notificaciones = (
             Notificacion.query
             .filter_by(usuario_id=usuario_id)
@@ -63,7 +70,7 @@ def listar_notificaciones():
 def contar_no_leidas():
     """Retorna solo el conteo de notificaciones no leidas"""
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = _to_int(get_jwt_identity())
         count = Notificacion.query.filter_by(usuario_id=usuario_id, leido=False).count()
         return {'no_leidas': count}, 200
     except Exception as e:
@@ -74,7 +81,7 @@ def contar_no_leidas():
 def marcar_como_leida(notificacion_id):
     """Marca una notificacion como leida"""
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = _to_int(get_jwt_identity())
         notif = Notificacion.query.filter_by(
             notificacion_id=notificacion_id,
             usuario_id=usuario_id
@@ -97,7 +104,7 @@ def marcar_como_leida(notificacion_id):
 def marcar_todas_leidas():
     """Marca todas las notificaciones del usuario como leidas"""
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = _to_int(get_jwt_identity())
         Notificacion.query.filter_by(usuario_id=usuario_id, leido=False).update({
             'leido': True,
             'fecha_lectura': datetime.now()
@@ -114,7 +121,7 @@ def marcar_todas_leidas():
 def eliminar_notificacion(notificacion_id):
     """Elimina una notificacion"""
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = _to_int(get_jwt_identity())
         notif = Notificacion.query.filter_by(
             notificacion_id=notificacion_id,
             usuario_id=usuario_id

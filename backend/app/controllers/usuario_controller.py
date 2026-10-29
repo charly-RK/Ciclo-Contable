@@ -502,9 +502,12 @@ Este enlace expirará en 48 horas.
 
 @jwt_required()
 def obtener_perfil_completo():
-    """Obtiene datos de perfil, estadísticas y actividad para el usuario actual"""
     try:
         usuario_id = get_jwt_identity()
+        try:
+            usuario_id = int(usuario_id) if usuario_id is not None else None
+        except (ValueError, TypeError):
+            pass
         usuario = UsuarioApp.query.get(usuario_id)
         
         if not usuario:
