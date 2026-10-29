@@ -22,6 +22,8 @@ numpy
 oauthlib
 openpyxl
 pandas
+psycopg
+psycopg-binary
 psycopg2-binary
 pycparser
 PyJWT
