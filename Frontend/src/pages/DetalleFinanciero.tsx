@@ -301,35 +301,45 @@ export default function DetalleFinanciero() {
                         </Button>
                         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Análisis Financiero</h1>
                     </div>
-                    <div className="flex flex-col xs:flex-row items-start xs:items-center gap-2 mt-1 sm:mt-0 w-full sm:w-auto pl-8 sm:pl-0">
-                        <span className="text-sm sm:text-base text-muted-foreground font-medium">{empresa?.nombre}</span>
-                        <span className="hidden xs:inline text-muted-foreground">-</span>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mt-1 sm:mt-0 w-full sm:w-auto pl-8 sm:pl-0">
+                        <span className="text-sm sm:text-base text-muted-foreground font-medium shrink-0">{empresa?.nombre}</span>
+                        <span className="hidden sm:inline text-muted-foreground">-</span>
                         {empresa?.cargas && (
                             <Select
                                 value={cargaId}
                                 onValueChange={(value) => navigate(`/empresas/${empresaId}/carga/${value}`)}
                             >
-                                <SelectTrigger className="w-full sm:w-[300px] h-8 bg-background">
+                                <SelectTrigger 
+                                    className="w-full sm:w-auto min-w-0 sm:min-w-[300px] sm:max-w-none h-auto min-h-9 py-1.5 px-3 bg-background text-left font-normal [&>span]:line-clamp-none [&>span]:whitespace-normal sm:[&>span]:whitespace-nowrap [&>span]:break-words"
+                                    title={(() => {
+                                        const c = empresa.cargas.find(x => x.carga_id.toString() === cargaId);
+                                        return c ? c.nombre_archivo : "Seleccionar archivo";
+                                    })()}
+                                >
                                     <SelectValue placeholder="Seleccionar archivo" />
                                 </SelectTrigger>
-                                <SelectContent>
+                                <SelectContent className="w-[calc(100vw-2rem)] sm:w-auto sm:min-w-[360px] sm:max-w-[750px] max-h-[350px]">
                                     {empresa.cargas.map((carga) => {
                                         const isAnalyzed = analisisCompletados.includes(carga.carga_id);
+                                        // Extraer año de 4 dígitos (con o sin guiones bajos, ej: 2023, 2025, 2026)
+                                        const match = carga.nombre_archivo.match(/(?:^|[^0-9])((?:19|20)\d{2})(?:[^0-9]|$)/);
+                                        const year = match ? match[1] : (carga.fecha_carga ? new Date(carga.fecha_carga).getFullYear() : 'S/A');
+                                        const cleanName = carga.nombre_archivo.replace(/_/g, ' ');
+                                        const displayName = `[${year}] ${cleanName}`;
+
                                         return (
-                                            <SelectItem key={carga.carga_id} value={carga.carga_id.toString()}>
-                                                <div className="flex items-center gap-2">
+                                            <SelectItem key={carga.carga_id} value={carga.carga_id.toString()} className="py-2 cursor-pointer">
+                                                <div className="flex items-center gap-2.5 w-full">
                                                     {isAnalyzed ? (
-                                                        <div className="w-2 h-2 rounded-full bg-green-500 flex-shrink-0" title="Analizado" />
+                                                        <div className="w-2.5 h-2.5 rounded-full bg-green-500 shrink-0" title="Analizado" />
                                                     ) : (
-                                                        <div className="w-2 h-2 rounded-full bg-yellow-500 flex-shrink-0" title="Pendiente de análisis" />
+                                                        <div className="w-2.5 h-2.5 rounded-full bg-yellow-500 shrink-0" title="Pendiente de análisis" />
                                                     )}
-                                                    <span className="truncate block max-w-[200px] sm:max-w-[250px]">
-                                                        {(() => {
-                                                            const match = carga.nombre_archivo.match(/\b(20\d{2})\b/);
-                                                            const year = match ? match[1] : new Date(carga.fecha_carga).getFullYear();
-                                                            const shortName = carga.nombre_archivo.replace(new RegExp(`_?${year}_?`), '').replace(/_/g, ' ');
-                                                            return `[${year}] ${shortName}`;
-                                                        })()}
+                                                    <span 
+                                                        className="text-xs sm:text-sm font-medium whitespace-normal sm:whitespace-nowrap break-words sm:break-normal"
+                                                        title={displayName}
+                                                    >
+                                                        {displayName}
                                                     </span>
                                                 </div>
                                             </SelectItem>
