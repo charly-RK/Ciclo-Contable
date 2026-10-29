@@ -73,6 +73,22 @@ def create_app(config_class):
 
     
 
+    # Manejador global de excepciones para evitar filtración de errores de base de datos/SQL
+    @app.errorhandler(500)
+    def internal_error(e):
+        import logging
+        logging.error(f"Error 500 no controlado: {e}")
+        return {"error": "Ocurrió un inconveniente al procesar la solicitud en el servidor. Por favor, intente nuevamente."}, 500
+
+    @app.errorhandler(Exception)
+    def unhandled_exception(e):
+        import logging
+        logging.error(f"Excepción general no controlada: {e}")
+        from werkzeug.exceptions import HTTPException
+        if isinstance(e, HTTPException):
+            return {"error": e.description or "Error en la solicitud."}, e.code
+        return {"error": "No se pudo completar la operación en este momento. Inténtelo más tarde."}, 500
+
     # Ruta de comprobación
     @app.route('/')
     @app.route('/usuario/')

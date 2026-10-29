@@ -1,7 +1,8 @@
 from flask import jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app.extensions import db
-from app.models import Empresa, CargaFinanciera, ResultadoFraude, EstadoSituacion, EstadoResultados
+from app.models import Empresa, CargaFinanciera, ResultadoFraude, EstadoSituacion, EstadoResultados, Reporte, RatioFinanciero, PeriodoFiscal
+import logging
 from sqlalchemy import func
 
 
@@ -55,7 +56,8 @@ def listar_empresas():
         }, 200
         
     except Exception as e:
-        return {'error': str(e)}, 500
+        logging.error(f'Error al listar empresas: {e}')
+        return {'error': 'No se pudo obtener la lista de empresas.'}, 500
 
 
 @jwt_required()
@@ -95,7 +97,8 @@ def obtener_empresa(empresa_id):
         }, 200
         
     except Exception as e:
-        return {'error': str(e)}, 500
+        logging.error(f'Error al obtener empresa: {e}')
+        return {'error': 'No se pudieron obtener los datos de la empresa.'}, 500
 
 # --- ACTUALIZACIÓN EMPRESA ---
 
@@ -119,7 +122,8 @@ def actualizar_empresa(empresa_id):
         return {'message': 'Empresa actualizada'}, 200
     except Exception as e:
         db.session.rollback()
-        return {'error': str(e)}, 500
+        logging.error(f'Error al actualizar empresa: {e}')
+        return {'error': 'No se pudo actualizar la información de la empresa.'}, 500
 
 @jwt_required()
 def eliminar_empresa(empresa_id):
@@ -134,6 +138,8 @@ def eliminar_empresa(empresa_id):
         archivos_eliminados = 0
 
         for carga in cargas:
+            # 0. Borrar ratios financieros
+            RatioFinanciero.query.filter_by(carga_id=carga.carga_id).delete()
             # 1. Borrar resultados de fraude (referencia a carga)
             ResultadoFraude.query.filter_by(carga_id=carga.carga_id).delete()
             # 2. Borrar estado de situacion
@@ -151,7 +157,13 @@ def eliminar_empresa(empresa_id):
         # 5. Borrar las cargas
         CargaFinanciera.query.filter_by(empresa_id=empresa_id).delete()
 
-        # 6. Borrar la empresa
+        # 6. Borrar reportes asociados
+        Reporte.query.filter_by(empresa_id=empresa_id).delete()
+
+        # 7. Borrar periodos asociados
+        PeriodoFiscal.query.filter_by(empresa_id=empresa_id).delete()
+
+        # 8. Borrar la empresa
         db.session.delete(empresa)
         db.session.commit()
 
@@ -161,4 +173,5 @@ def eliminar_empresa(empresa_id):
         }, 200
     except Exception as e:
         db.session.rollback()
-        return {'error': str(e)}, 500
+        logging.error(f'Error al eliminar empresa {empresa_id}: {str(e)}')
+        return {'error': 'No se pudo eliminar la empresa. Por favor verifique que no tenga dependencias o intente más tarde.'}, 500

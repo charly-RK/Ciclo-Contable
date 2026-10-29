@@ -320,7 +320,9 @@ def obtener_datos_detallados_carga(carga_id):
         }, 200
 
     except Exception as e:
-        return {'error': str(e)}, 500
+        import logging
+        logging.error(f'Error al obtener datos detallados: {e}')
+        return {'error': 'No se pudieron obtener los datos detallados del estado financiero.'}, 500
 
 
 def analisis_vertical_mejorado(carga_id):
@@ -408,7 +410,9 @@ def analisis_vertical_mejorado(carga_id):
         }, 200
 
     except Exception as e:
-        return {'error': str(e)}, 500
+        import logging
+        logging.error(f'Error en analisis vertical: {e}')
+        return {'error': 'No se pudo generar el análisis vertical.'}, 500
 
 
 def analisis_horizontal_mejorado(empresa_id):
@@ -477,4 +481,6 @@ def analisis_horizontal_mejorado(empresa_id):
         }, 200
 
     except Exception as e:
-        return {'error': str(e)}, 500
+        import logging
+        logging.error(f'Error en analisis horizontal: {e}')
+        return {'error': 'No se pudo generar el análisis horizontal.'}, 500

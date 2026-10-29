@@ -5,7 +5,8 @@ import os
 import mimetypes
 
 from app.extensions import db
-from app.models import CargaFinanciera, ResultadoFraude, EstadoSituacion, EstadoResultados
+from app.models import CargaFinanciera, ResultadoFraude, EstadoSituacion, EstadoResultados, RatioFinanciero
+import logging
 from app.utils.proceso_etl import procesar_archivo_excel, validar_archivo
 
 # Configuración
@@ -176,9 +177,9 @@ def upload_file(usuario_id):
             return result, status_code
             
     except Exception as e:
+        logging.error(f'Error al procesar archivo: {e}')
         return {
-            'error': 'Error al procesar el archivo',
-            'detalle': str(e)
+            'error': 'No se pudo procesar el archivo contable. Verifique que el formato y las columnas sean correctas.'
         }, 500
 
 
@@ -195,7 +196,8 @@ def listar_cargas(usuario_id):
             'total': len(cargas)
         }, 200
     except Exception as e:
-        return {'error': str(e)}, 500
+        logging.error(f'Error al listar cargas: {e}')
+        return {'error': 'No se pudieron obtener los archivos cargados.'}, 500
 
 
 def obtener_carga(carga_id, usuario_id):
@@ -215,7 +217,8 @@ def obtener_carga(carga_id, usuario_id):
         
         return carga.to_dict(), 200
     except Exception as e:
-        return {'error': str(e)}, 500
+        logging.error(f'Error al obtener carga: {e}')
+        return {'error': 'No se pudo obtener los datos del archivo seleccionado.'}, 500
 
 
 def eliminar_carga(carga_id, usuario_id):
@@ -234,6 +237,7 @@ def eliminar_carga(carga_id, usuario_id):
             return {'error': 'Carga no encontrada'}, 404
         
         # Eliminar en orden para respetar las FK
+        RatioFinanciero.query.filter_by(carga_id=carga_id).delete()
         ResultadoFraude.query.filter_by(carga_id=carga_id).delete()
         EstadoSituacion.query.filter_by(carga_id=carga_id).delete()
         EstadoResultados.query.filter_by(carga_id=carga_id).delete()
@@ -249,4 +253,5 @@ def eliminar_carga(carga_id, usuario_id):
         return {'message': 'Carga eliminada correctamente'}, 200
     except Exception as e:
         db.session.rollback()
-        return {'error': str(e)}, 500
+        logging.error(f'Error al eliminar carga: {e}')
+        return {'error': 'No se pudo eliminar el archivo. Por favor intente más tarde.'}, 500

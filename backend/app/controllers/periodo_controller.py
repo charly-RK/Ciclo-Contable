@@ -22,7 +22,9 @@ def listar_periodos(empresa_id):
             })
         return jsonify({'periodos': result}), 200
     except Exception as e:
-        return jsonify({'error': str(e)}), 500
+        import logging
+        logging.error(f'Error al listar periodos: {e}')
+        return jsonify({'error': 'No se pudieron obtener los periodos fiscales.'}), 500
 
 def crear_periodo(empresa_id):
     try:
@@ -62,7 +64,9 @@ def crear_periodo(empresa_id):
         
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        import logging
+        logging.error(f'Error al crear periodo: {e}')
+        return jsonify({'error': 'No se pudo crear el periodo fiscal.'}), 500
 
 def eliminar_periodo(periodo_id):
     try:
@@ -79,4 +83,6 @@ def eliminar_periodo(periodo_id):
         return jsonify({'message': 'Periodo eliminado'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        import logging
+        logging.error(f'Error al eliminar periodo: {e}')
+        return jsonify({'error': 'No se pudo eliminar el periodo fiscal.'}), 500

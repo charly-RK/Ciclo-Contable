@@ -1,3 +1,4 @@
+import logging
 from flask import jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from datetime import datetime
@@ -215,8 +216,7 @@ def analizar_carga(carga_id):
         traceback.print_exc()
         print(f"ERROR EN ANALISIS: {str(e)}")
         return {
-            'error': 'Error al ejecutar análisis',
-            'detalle': str(e)
+            'error': 'No se pudo completar el análisis de fraude. Verifique los datos e intente nuevamente.'
         }, 500
 
 
@@ -254,7 +254,8 @@ def obtener_analisis(carga_id):
         }, 200
         
     except Exception as e:
-        return {'error': str(e)}, 500
+        logging.error(f'Error al obtener analisis: {e}')
+        return {'error': 'No se pudo obtener el resultado del análisis solicitado.'}, 500
 
 
 @jwt_required()
@@ -290,7 +291,8 @@ def listar_analisis_empresa(empresa_id):
         }, 200
         
     except Exception as e:
-        return {'error': str(e)}, 500
+        logging.error(f'Error al listar analisis de empresa: {e}')
+        return {'error': 'No se pudieron cargar los análisis de la empresa.'}, 500
 
 
 @jwt_required()
@@ -333,7 +335,8 @@ def listar_todos_analisis():
         }, 200
         
     except Exception as e:
-        return {'error': str(e)}, 500
+        logging.error(f'Error al listar todos los analisis: {e}')
+        return {'error': 'No se pudieron obtener los análisis registrados.'}, 500
 
 
 def obtener_metricas_modelos():
@@ -357,7 +360,8 @@ def obtener_metricas_modelos():
         }, 200
         
     except Exception as e:
-        return {'error': str(e)}, 500
+        logging.error(f'Error al obtener metricas: {e}')
+        return {'error': 'No se pudieron cargar las métricas del modelo.'}, 500
 
 
 def obtener_modelo_seleccionado():
@@ -366,4 +370,5 @@ def obtener_modelo_seleccionado():
         info = obtener_info_modelo()
         return info, 200
     except Exception as e:
-        return {'error': str(e)}, 500
+        logging.error(f'Error al obtener modelo: {e}')
+        return {'error': 'No se pudo obtener la configuración del modelo de análisis.'}, 500

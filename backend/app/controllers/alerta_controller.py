@@ -52,7 +52,9 @@ def listar_alertas():
         return {'alertas': alertas, 'total': len(alertas)}, 200
 
     except Exception as e:
-        return {'error': str(e)}, 500
+        import logging
+        logging.error(f'Error al listar alertas: {e}')
+        return {'error': 'No se pudieron obtener las alertas del sistema.'}, 500
 
 
 @jwt_required()
@@ -77,7 +79,9 @@ def actualizar_estado_alerta(resultado_id):
 
     except Exception as e:
         db.session.rollback()
-        return {'error': str(e)}, 500
+        import logging
+        logging.error(f'Error al actualizar estado alerta: {e}')
+        return {'error': 'No se pudo actualizar el estado de la alerta.'}, 500
 
 
 @jwt_required()

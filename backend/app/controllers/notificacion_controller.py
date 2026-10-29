@@ -63,7 +63,9 @@ def listar_notificaciones():
         }, 200
 
     except Exception as e:
-        return {'error': str(e)}, 500
+        import logging
+        logging.error(f'Error al listar notificaciones: {e}')
+        return {'error': 'No se pudieron cargar las notificaciones.'}, 500
 
 
 @jwt_required()
@@ -74,7 +76,9 @@ def contar_no_leidas():
         count = Notificacion.query.filter_by(usuario_id=usuario_id, leido=False).count()
         return {'no_leidas': count}, 200
     except Exception as e:
-        return {'error': str(e)}, 500
+        import logging
+        logging.error(f'Error al contar no leidas: {e}')
+        return {'error': 'No se pudo consultar el contador de notificaciones.'}, 500
 
 
 @jwt_required()
@@ -97,7 +101,9 @@ def marcar_como_leida(notificacion_id):
 
     except Exception as e:
         db.session.rollback()
-        return {'error': str(e)}, 500
+        import logging
+        logging.error(f'Error al marcar leida: {e}')
+        return {'error': 'No se pudo actualizar la notificación.'}, 500
 
 
 @jwt_required()
@@ -114,7 +120,9 @@ def marcar_todas_leidas():
 
     except Exception as e:
         db.session.rollback()
-        return {'error': str(e)}, 500
+        import logging
+        logging.error(f'Error al marcar todas leidas: {e}')
+        return {'error': 'No se pudieron marcar las notificaciones como leídas.'}, 500
 
 
 @jwt_required()
@@ -136,7 +144,9 @@ def eliminar_notificacion(notificacion_id):
 
     except Exception as e:
         db.session.rollback()
-        return {'error': str(e)}, 500
+        import logging
+        logging.error(f'Error al eliminar notificacion: {e}')
+        return {'error': 'No se pudo eliminar la notificación.'}, 500
 
 
 def crear_notificacion_fraude(usuario_id, empresa_nombre, probabilidad, carga_id):
