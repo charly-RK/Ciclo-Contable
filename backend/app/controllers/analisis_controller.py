@@ -138,13 +138,9 @@ def analizar_carga(carga_id):
                         "La combinación de factores detectada por el modelo predictivo sugiere patrones inusuales que ameritan una revisión documental detallada."
                     )
                     
-                    msg = Message(
-                        subject=f"⚠️ {titulo_header}: {empresa_nombre}",
-                        recipients=destinatarios
-                    )
-                    
-                    # Cuerpo del correo en HTML profesional
-                    msg.html = f"""
+                    from app.utils.correo import enviar_correo
+                    asunto_alerta = f"⚠️ {titulo_header}: {empresa_nombre}"
+                    html_alerta = f"""
                     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
                         <div style="background-color: {color_header}; padding: 20px; text-align: center;">
                             <h2 style="color: white; margin: 0;">{titulo_header}</h2>
@@ -191,7 +187,7 @@ def analizar_carga(carga_id):
                         </div>
                     </div>
                     """
-                    mail.send(msg)
+                    enviar_correo(asunto_alerta, destinatarios, html_alerta)
             except Exception as e:
                 print(f"Error enviando correo de alerta: {e}")
                 pass

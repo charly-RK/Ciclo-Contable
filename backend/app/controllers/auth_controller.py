@@ -449,26 +449,30 @@ def activar_cuenta():
 
 def debug_mail():
     """Endpoint para depurar la configuración y el envío de correo en producción"""
-    from flask_mail import Message
-    from app.extensions import mail
+    from app.utils.correo import enviar_correo
     import traceback
+    import os
     
     config_info = {
-        "MAIL_SERVER": current_app.config.get('MAIL_SERVER'),
-        "MAIL_PORT": current_app.config.get('MAIL_PORT'),
-        "MAIL_USE_TLS": current_app.config.get('MAIL_USE_TLS'),
-        "MAIL_USE_SSL": current_app.config.get('MAIL_USE_SSL'),
-        "MAIL_USERNAME": current_app.config.get('MAIL_USERNAME'),
-        "MAIL_DEFAULT_SENDER": current_app.config.get('MAIL_DEFAULT_SENDER'),
-        "MAIL_PASSWORD_LEN": len(current_app.config.get('MAIL_PASSWORD', '')) if current_app.config.get('MAIL_PASSWORD') else 0
+        "GMAIL_CLIENT_ID_SET": bool(os.environ.get('GMAIL_CLIENT_ID')),
+        "GMAIL_REFRESH_TOKEN_SET": bool(os.environ.get('GMAIL_REFRESH_TOKEN')),
+        "BREVO_KEY_SET": bool(os.environ.get('BREVO_API_KEY')),
+        "MAIL_USERNAME": os.environ.get('MAIL_USERNAME', 'soporte.auditoriacc@gmail.com')
     }
     
     try:
-        msg = Message("Test Debug - Ciclo Contable", recipients=["soporte.auditoriacc@gmail.com"])
-        msg.body = "Prueba de depuración de envío de correo desde Render."
-        mail.send(msg)
-        config_info["status"] = "Success"
-        config_info["message"] = "Correo enviado exitosamente"
+        ok = enviar_correo(
+            "Test Debug - Ciclo Contable",
+            "soporte.auditoriacc@gmail.com",
+            "<p>Prueba de depuración de envío de correo vía Gmail REST API.</p>",
+            "Prueba de depuración de envío de correo vía Gmail REST API."
+        )
+        if ok:
+            config_info["status"] = "Success"
+            config_info["message"] = "Correo enviado exitosamente vía Gmail REST API"
+        else:
+            config_info["status"] = "Failed"
+            config_info["message"] = "No se pudo enviar el correo, revisa los logs."
     except Exception as e:
         config_info["status"] = "Error"
         config_info["error"] = str(e)
