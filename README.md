@@ -1,111 +1,191 @@
-# 📊 Sistema de Analisis de Estados Financieros & Detección de Fraude
+# Financial Statement Analysis & Corporate Fraud Detection System
 
-Este proyecto es una plataforma web avanzada diseñada para el análisis financiero y la detección de fraudes mediante inteligencia artificial (Machine Learning).
-
----
-
-## 🚀 Tecnologías 
-
-El sistema emplea una arquitectura moderna:
-
-### Frontend (User Experience)
-*   **Core:** [React 18](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
-*   **Build Tool:** [Vite](https://vitejs.dev/)
-*   **Design System:** [Tailwind CSS](https://tailwindcss.com/) + [Shadcn/UI](https://ui.shadcn.com/)
-*   **Visualizaciones:** Recharts (Gráficos dinámicos) y SVG personalizados para dashboards ejecutivos.
-*   **Estado & Datos:** TanStack Query para sincronización eficiente con la API.
-*   **Iconografía:** Lucide React para una interfaz intuitiva y premium.
-
-### Backend (Inteligencia & API)
-*   **Core:** [Python 3](https://www.python.org/) + [Flask](https://flask.palletsprojects.com/)
-*   **Base de Datos:** [PostgreSQL](https://www.postgresql.org/) con SQLAlchemy ORM.
-*   **Machine Learning:** [Scikit-Learn](https://scikit-learn.org/) para predicción de fraude basada en ratios financieros.
-*   **Seguridad:** Autenticación robusta con JWT (JSON Web Tokens) y Google OAuth 2.0.
-*   **Procesamiento:** ETL dinámico para archivos Excel (.xlsx) y CSV.
+An enterprise full-stack platform designed for corporate financial statement analysis, ratio computation, and machine learning-powered corporate fraud detection.
 
 ---
 
-## 🗄️ Arquitectura de Datos y ML
+## 1. Overview
 
-El sistema trasciende la contabilidad tradicional integrando:
-*   **Detección de Fraude en Tiempo Real:** Análisis automático de estados financieros cargados para identificar anomalías.
-*   **Flujo de Alertas Operativas:** Sistema de estados para alertas detectadas.
-*   **Notificaciones Inteligentes:** Sistema de notificaciones en tiempo real para usuarios administrativos sobre riesgos detectados.
+The system automates the ingestion and audit of financial statements (Balance Sheet and Income Statement) from Excel and CSV files. It calculates liquidity, solvency, management, and profitability indicators, while applying pre-trained Machine Learning models (Random Forest and XGBoost) to detect anomalies and flag potential fraudulent transactions.
 
----
-
-## 🛠️ Guía de Instalación y Despliegue
-
-### 1. Requisitos Previos
-*   **Node.js** v18+
-*   **Python** 3.9+
-*   **PostgreSQL** (Servidor activo)
-
-### 2. Preparación de la Base de Datos
-1.  Cree una base de datos en PostgreSQL llamada `ciclocontable`.
-2.  Ejecute el script de estructura inicial `Base de Datos.sql` o el contenido de `Base_Datos_Postgres_Final.txt`.
-
-
-### 3. Configuración del Backend
-1.  Acceda al directorio: `cd backend`
-2.  Cree un entorno virtual:
-    ```bash
-    python -m venv .venv
-    # Activar en Windows:
-    .\.venv\Scripts\activate
-    ```
-3.  Instale las dependencias:
-    ```bash
-    pip install -r requirements.txt
-    ```
-4.  Configure su archivo `.env` en `/backend`:
-    ```env
-    DATABASE_URL=postgresql://tu_usuario:tu_password@localhost:5432/ciclo_contable_db
-    SECRET_KEY=tu_clave_secreta_para_jwt
-    # Opcionales para OAuth y Correo:
-    GOOGLE_OAUTH_CLIENT_ID=...
-    GOOGLE_OAUTH_CLIENT_SECRET=...
-    ```
-5.  Inicie el servidor:
-    ```bash
-    python run.py
-    ```
-
-### 4. Configuración del Frontend
-1.  Acceda al directorio: `cd Frontend`
-2.  Instale los módulos de node:
-    ```bash
-    npm install
-    ```
-3.  Inicie la aplicación en modo desarrollo:
-    ```bash
-    npm run dev
-    ```
+For in-depth technical specifications and architecture diagrams, refer to [Architecture Documentation](docs/architecture.md).
 
 ---
 
-## 📱 Funcionalidades Clave
+## 2. Technology Stack
 
-*   **Dashboard Ejecutivo:** Visualización en tiempo real de la distribución de fraudes, empresas de mayor riesgo y métricas de carga.
-*   **Carga Inteligente:** Importación de estados financieros con validación automática de integridad contable.
-*   **Gestión de Alertas:** Panel centralizado para auditores donde pueden investigar y resolver hallazgos de fraude.
-*   **Centro de Notificaciones:** Sistema con contador dinámico y previsualización de riesgos urgentes detectados por el motor de ML.
-*   **Seguridad Multicapa:** Roles de usuario (Administrador, Auditor, Contador) con permisos granulares.
+### Frontend Client
+- **Framework**: React 18 + TypeScript
+- **Bundler**: Vite 5
+- **UI Components**: Shadcn UI + Radix UI primitives
+- **Styling**: Tailwind CSS
+- **Data Visualization**: Recharts
+- **State Management**: TanStack React Query 5
+- **Icons**: Lucide React
+
+### Backend API
+- **Language**: Python 3.9+
+- **Framework**: Flask
+- **ORM**: Flask-SQLAlchemy (PostgreSQL dialect)
+- **Authentication**: Flask-JWT-Extended, Flask-Dance (Google OAuth 2.0)
+- **Machine Learning**: Scikit-Learn, XGBoost, pandas, numpy, openpyxl
+- **Automation**: Automatic startup migration engine and standalone CLI script
+
+### Database Engine
+- **RDBMS**: PostgreSQL 12+
+- **Schemas**: 6 logical domains (`seguridad`, `empresas`, `financiero`, `analisis`, `machine_learning`, `auditoria`)
+- **Scripts**: Standalone database creation and complete schema DDL located in `BaseDatos/`
 
 ---
 
-## 📂 Estructura de Directorios
-```text
-.
-├── backend/                # Lógica del servidor, ML y API Flask
-│   ├── app/                # Rutas, Modelos y Controladores
-│   ├── ml_models/          # Modelos predictivos entrenados (.pkl)
-│   └── requirements.txt    # Librerías Python
-├── Frontend/               # Interfaz de usuario en React + Vite
-│   ├── src/                # Componentes, Páginas y Servicios API
-│   └── tailwind.config.ts  # Configuración visual del tema
-└── docs/                   # Documentación adicional y diagramas
+## 3. Repository Structure
+
+```
+Ciclo-Contable/
+├── BaseDatos/
+│   ├── init_database.sql       # Standalone PostgreSQL database creation script
+│   └── schema.sql              # Complete multi-schema DDL and initial seeds
+├── backend/
+│   ├── app/                    # Controllers, models, routes, and utilities
+│   ├── ml_models/              # Trained machine learning model artifacts (.pkl)
+│   ├── config.py               # Application configuration
+│   ├── init_db.py              # CLI database migration script
+│   ├── requirements.txt        # Python dependency manifest
+│   ├── run.py                  # Backend server entry point
+│   └── .env.example
+├── frontend/
+│   ├── public/                 # Static assets and icons
+│   ├── src/                    # React components, pages, hooks, services
+│   ├── package.json
+│   ├── tailwind.config.ts
+│   ├── vite.config.ts
+│   └── .env.example
+├── docs/
+│   └── architecture.md         # Technical architecture and Mermaid diagrams
+├── .env.example                # Root environment configuration template
+├── .gitignore
+└── README.md
 ```
 
 ---
-*Hecho por Risk Keep :3*
+
+## 4. Quick Start Guide
+
+### Prerequisites
+- Python 3.9 or higher
+- Node.js 18 or higher
+- PostgreSQL 12 or higher
+
+---
+
+### Step 1: Database Setup
+
+You have two options to initialize the PostgreSQL database:
+
+#### Option A: Automated Startup (Recommended)
+1. Ensure your local PostgreSQL service is running.
+2. Configure `.env` in `backend/` with your connection string:
+   ```env
+   DATABASE_URL=postgresql://postgres:postgres@localhost:5432/ciclocontable
+   ```
+3. When running `python run.py`, the backend checks if core tables exist. If empty, it automatically executes `BaseDatos/schema.sql`.
+
+#### Option B: Standalone CLI
+1. Create the physical database as a PostgreSQL superuser:
+   ```bash
+   psql -U postgres -f BaseDatos/init_database.sql
+   ```
+2. Run the database migration script:
+   ```bash
+   cd backend
+   python init_db.py
+   ```
+
+---
+
+### Step 2: Backend Setup
+
+1. Open a terminal and navigate to `backend`:
+   ```bash
+   cd backend
+   ```
+2. Create and activate a Python virtual environment:
+   ```bash
+   python -m venv venv
+   # On Windows:
+   venv\Scripts\activate
+   # On Linux/macOS:
+   source venv/bin/activate
+   ```
+3. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. Copy the environment template:
+   ```bash
+   cp .env.example .env
+   ```
+5. Run the backend development server:
+   ```bash
+   python run.py
+   ```
+   The API will be available at `http://localhost:5000`.
+
+---
+
+### Step 3: Frontend Setup
+
+1. Open a second terminal and navigate to `frontend`:
+   ```bash
+   cd frontend
+   ```
+2. Install npm dependencies:
+   ```bash
+   npm install
+   ```
+3. Copy the environment template:
+   ```bash
+   cp .env.example .env
+   ```
+4. Start the frontend development server:
+   ```bash
+   npm run dev
+   ```
+5. Open your web browser at `http://localhost:5173`.
+
+---
+
+## 5. Default Credentials
+
+The database seed provisions the following administrator accounts:
+
+- **Email**: `admin@ciclocontable.com`
+- **Role**: `Administrador`
+- **Password**: `admin123` (or system default)
+
+Additional provisioned administrator:
+- **Email**: `carlosquishpe2002@gmail.com`
+- **Role**: `Administrador`
+
+---
+
+## 6. Key API Endpoints
+
+| Module | Method | Path | Description |
+|---|---|---|---|
+| Authentication | POST | `/api/auth/login` | User login, returns access JWT |
+| Authentication | POST | `/api/auth/register` | User self-registration |
+| Profile | GET | `/api/auth/me` | Current authenticated user profile |
+| Companies | GET | `/api/empresas` | List all companies |
+| Companies | POST | `/api/empresas` | Create a company record |
+| Fiscal Periods | GET | `/api/periodos/:empresa_id` | List periods for a company |
+| Financial Statements | POST | `/api/cargas/upload` | Upload and process statement file |
+| Analysis | GET | `/api/analisis/ratios/:carga_id` | Get calculated financial indicators |
+| Fraud Detection | GET | `/api/analisis/fraude/:carga_id` | Get ML fraud classification and probability |
+| Alerts | GET | `/api/alertas` | Operational audit alerts list |
+
+---
+
+## 7. License
+
+This project is licensed under the ISC License.

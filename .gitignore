@@ -19,6 +19,7 @@ eggs/
 .eggs/
 lib/
 !Frontend/src/lib/
+!frontend/src/lib/
 lib64/
 parts/
 sdist/
@@ -235,6 +236,11 @@ dist
 
 # Vite Output
 Frontend/dist/
+frontend/dist/
+dist/
+
+# Exclude AI starter kit
+ai-starter-kit/
 
 # =========================
 # OS / IDE y Herramientas Generales
